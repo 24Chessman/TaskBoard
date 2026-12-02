@@ -57,6 +57,8 @@ Index: `members.user` (to list a user's projects quickly).
 | `dueDate` | Date | optional |
 | `githubIssue` | `{ url, title, state }` | optional; filled from the GitHub lookup. `url` is a github.com issue or pull request link stored in canonical form (`https://github.com/{owner}/{repo}/issues/{n}` or `/pull/{n}`), `title` is at most 200 chars, `state` is `open` or `closed`. `null` or `{}` means no issue. Validation errors use `field: "githubIssue"`. Title and state come from the lookup and are not re-verified on save. |
 
+The interface label for `assignee` is "Lead"; the field name stays `assignee`.
+
 Indexes: `{ project, status }`, `{ project, dueDate }`.
 
 ### 2.4 Comment (`Comment.js`, owner: Jaydip)
@@ -119,7 +121,7 @@ All paths start with `/api`. "Auth" means a valid JWT is required. `P-Member` me
 | POST | `/projects/:projectId/tasks` | P-Member | Create task | 201 |
 | GET | `/projects/:projectId/tasks?status=&priority=&assignee=&label=&dueBefore=&search=&sort=&page=&limit=` | P-Member | List and filter tasks | 200 |
 | GET | `/projects/:projectId/tasks/:taskId` | P-Member | One task | 200 |
-| PUT | `/projects/:projectId/tasks/:taskId` | P-Member (Owner, creator, or assignee) | Full update | 200 |
+| PUT | `/projects/:projectId/tasks/:taskId` | P-Member (Owner, creator, or lead) | Full update | 200 |
 | PATCH | `/projects/:projectId/tasks/:taskId/status` | P-Member | Change status only | 200 |
 | DELETE | `/projects/:projectId/tasks/:taskId` | P-Owner or creator | Delete task and its comments | 204 |
 | GET | `/github/issue?url=` | Auth | Look up a GitHub issue (title, state, url) | 200 |
@@ -152,8 +154,8 @@ GET /api/projects/:projectId/dashboard   (project member or admin)
 ```
 
 Rules:
-- `overdue`: not Done and due before today (UTC). `dueSoon`: not Done and due from today through today + 7 days, inclusive. `unassigned`: open tasks with no assignee.
-- `perMember`: only assignees who have tasks, sorted by total desc then name. A deleted account is one row with `userId` null and name "Deleted user". No emails.
+- `overdue`: not Done and due before today (UTC). `dueSoon`: not Done and due from today through today + 7 days, inclusive. `unassigned`: open tasks with no lead.
+- `perMember`: only leads who have tasks, sorted by total desc then name. A deleted account is one row with `userId` null and name "Deleted user". No emails.
 - `topLabels`: up to 8, count desc then label asc. `createdPerDay`: the last 14 UTC days, oldest first, zeros included.
 - Errors: 400 invalid id, 401 no token, 403 outsider, 404 unknown project. The query string is ignored.
 
@@ -173,10 +175,10 @@ Rules:
 1. **Authentication:** every route except `/auth/register` and `/auth/login` requires `Authorization: Bearer <token>`.
 2. **Project access:** a project, task, comment, activity, or dashboard route returns 403 if the user is not a member of that project (Admin bypasses).
 3. **Owner-only:** edit, archive, or delete a project, and add or remove members.
-4. **Tasks:** any member creates tasks; Owner, creator, or assignee can edit; Owner or creator can delete; any member can change status.
+4. **Tasks:** any member creates tasks; Owner, creator, or lead can edit; Owner or creator can delete; any member can change status.
 5. **Comments:** only the author edits; author, Owner, or Admin deletes.
 6. **Users:** a user edits only their own profile; role changes and user deletion are Admin only.
-7. **Assignee check:** a task's `assignee` must be a member of the same project (400 otherwise).
+7. **Lead check:** a task's `assignee` (shown as the lead) must be a member of the same project (400 otherwise).
 8. **Cascades:** deleting a project removes its tasks, comments, and activity; deleting a task removes its comments.
 
 ## 5. Validation and Error Rules

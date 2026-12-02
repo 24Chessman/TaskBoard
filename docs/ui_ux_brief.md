@@ -65,7 +65,7 @@ Build these once in `client/src/components/` and reuse everywhere.
 | `Button` | Variants: primary, secondary, danger, ghost. `rounded-md px-4 py-2 text-sm font-medium`, disabled and loading states |
 | `Input`, `Select`, `Textarea` | `rounded-md border-slate-300`, focus ring `ring-2 ring-indigo-500`, error text below in red |
 | `Card` | `bg-white rounded-lg border shadow-sm p-4` |
-| `TaskCard` | Title, priority badge, label chips, due date (red when overdue), assignee avatar initials |
+| `TaskCard` | Title, priority badge, label chips, due date (red when overdue), lead avatar initials |
 | `Column` | Header with name and count, vertical list of TaskCards, "Add task" button on To Do |
 | `Modal` | Centered, dark overlay, closes on Esc and overlay click, focus moves inside (use `useRef`) |
 | `Badge` | Small rounded pill for priority, status, and labels |
