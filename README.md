@@ -23,17 +23,17 @@ Course project for IT645, DA-IICT.
 **Board and drag and drop**
 - Four columns: To Do, In Progress, Review, Done.
 - Move a card to another column by dragging it with the mouse, by touch (press and hold), or by keyboard (Space to pick up, arrow keys to choose a column, Space to drop). The status can also be changed in the task drawer.
-- Search and filter the board by priority, assignee, label and due date.
+- Search and filter the board by priority, lead, label and due date.
 
 **Tasks and comments**
-- Tasks have a title, description, status, priority, labels, due date and one assignee.
+- Tasks have a title, description, status, priority, labels, due date and one lead. The interface says "Lead"; the data field and the API still call it `assignee`.
 - A task drawer shows the details, lets you edit them, and holds the task's comments. Authors edit their own comments; authors, project owners and admins delete them.
 
 **Activity feed**
 - Every project keeps an append-only feed of changes: project and member changes, task creation, updates, status changes, deletions and comments.
 
 **Dashboard**
-- Per-project totals by status and priority, overdue and due-soon counts, unassigned tasks, workload per member, top labels and tasks created per day, shown as charts.
+- Per-project totals by status and priority, overdue and due-soon counts, tasks with no lead, workload per member, top labels and tasks created per day, shown as charts.
 
 **GitHub issue links**
 - A task can link a GitHub issue or pull request. A Look up button fetches its title and state from GitHub; the task form, drawer and board card show the link.
@@ -62,7 +62,7 @@ The interface uses IBM Plex Sans and IBM Plex Mono, loaded from Google Fonts.
 ```
 server/   Express API: models, controllers, routes, middleware, scripts (seedAdmin)
 client/   React app built with Vite (pages, components, api, hooks, context, utils)
-docs/     product, technical and design documents, schema contract, Postman collections
+docs/     product, technical and design documents, schema contract, Postman collections, course report (docs/report)
 ```
 
 - The server is an Express REST API under `/api` that stores data in MongoDB through Mongoose. Models: User, Project, Task, Comment, Activity.
@@ -71,7 +71,7 @@ docs/     product, technical and design documents, schema contract, Postman coll
 - Role model: users are `user` or `admin`. Inside a project a member is `owner` or `member`. Admins can act as owners on any project. Project routes return 403 to users who are not members.
 - Custom middleware: `auth`, `projectAccess`, `requireProjectOwner`, `requireRole`, `activityLogger` (writes the activity feed), plus not-found, error, CORS, security-header and static-file middleware.
 
-More detail: `docs/prd.md`, `docs/trd.md`, `docs/backend_schema.md`, `docs/design.md`.
+More detail: `docs/prd.md`, `docs/trd.md`, `docs/backend_schema.md`, `docs/design.md`. The course report is in `docs/report/` (the LaTeX source `taskboard_report.tex.tex`, the compiled PDF `taskboard_report.pdf.pdf` and its screenshots in `docs/report/screens/`).
 
 ## Run locally
 
@@ -142,7 +142,7 @@ The full contract (data model, endpoints, authorization rules, validation) is in
 | POST | `/projects/:projectId/tasks` | Project member |
 | GET | `/projects/:projectId/tasks?status=&priority=&assignee=&label=&dueBefore=&search=&sort=&page=&limit=` | Project member |
 | GET | `/projects/:projectId/tasks/:taskId` | Project member |
-| PUT | `/projects/:projectId/tasks/:taskId` | Owner, creator or assignee |
+| PUT | `/projects/:projectId/tasks/:taskId` | Owner, creator or lead |
 | PATCH | `/projects/:projectId/tasks/:taskId/status` | Project member |
 | DELETE | `/projects/:projectId/tasks/:taskId` | Owner or creator |
 | POST | `/projects/:projectId/tasks/:taskId/comments` | Project member |
@@ -163,7 +163,18 @@ npx newman run docs/postman/<name>.postman_collection.json --env-var baseUrl=htt
 
 Replace `<name>` with a collection name. Each collection registers its own throwaway users (emails ending in `@example.com`), so run them against a development database. The users are left in the database afterwards. The optional admin part of the `users` collection is skipped unless admin credentials are set locally. Instructions for the Postman app, the expected results per collection and the rubric coverage table are in [docs/postman/README.md](docs/postman/README.md).
 
-There are no automated tests for the client.
+There are no automated tests for the client. The same collections are partly run by the CI workflow (next section).
+
+## Continuous integration
+
+The workflow `.github/workflows/ci.yml` runs on every pull request and on every push to `main`. It has read-only permissions and cancels an older run of the same branch when a newer one starts. It uses Node 20 and only the official `actions/checkout@v4` and `actions/setup-node@v4` actions.
+
+| Job | Steps and checks |
+|-----|------------------|
+| `client` (Client build) | `npm ci` and `npm run build` in `client/` |
+| `server` (Server smoke test) | starts a `mongo:7` service container; `npm ci` in `server/`; syntax check (`node --check`) of every file in `server/src`; builds the client; starts the server with `NODE_ENV=production` on port 5055 and a random `JWT_SECRET` generated for that run; checks that `/api/health` reports status ok and `db` connected, that `/` returns the app page and that `/api/nope` returns a JSON 404; then runs the `auth` and `tasks` Postman collections with Newman 6.2.3 |
+
+The workflow does not deploy anything and uses no repository secrets.
 
 ## Deployment
 
@@ -197,9 +208,9 @@ Course: IT645, DA-IICT.
 - The server has no rate limiting.
 - There is no Content-Security-Policy header: the client loads Google Fonts and uses inline styles. Other basic security headers are set.
 - The GitHub lookup cache is held in server memory (up to 100 entries for 5 minutes) and is lost on restart.
-- A task has a single assignee.
+- A task has a single lead (stored in the field `assignee`).
 - Free-tier hosting sleeps when idle, so the first request after a quiet period is slow.
 
 ## Screenshots
 
-Screenshots will be added later in `docs/screenshots`.
+The screenshots used in the course report are in `docs/report/screens/` (landing page, login, projects, board, task drawer, GitHub link, dashboard, settings, profile, admin, error state; desktop and phone sizes).
