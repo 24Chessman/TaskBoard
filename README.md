@@ -71,7 +71,7 @@ docs/     product, technical and design documents, schema contract, Postman coll
 - Role model: users are `user` or `admin`. Inside a project a member is `owner` or `member`. Admins can act as owners on any project. Project routes return 403 to users who are not members.
 - Custom middleware: `auth`, `projectAccess`, `requireProjectOwner`, `requireRole`, `activityLogger` (writes the activity feed), plus not-found, error, CORS, security-header and static-file middleware.
 
-More detail: `docs/prd.md`, `docs/trd.md`, `docs/backend_schema.md`, `docs/design.md`. The course report is in `docs/report/` (the LaTeX source `taskboard_report.tex.tex`, the compiled PDF `taskboard_report.pdf.pdf` and its screenshots in `docs/report/screens/`).
+More detail: `docs/prd.md`, `docs/trd.md`, `docs/backend_schema.md`, `docs/design.md`. The course report is in `docs/report/` (the LaTeX source `taskboard_report.tex`, the compiled PDF `taskboard_report.pdf` and its screenshots in `docs/report/screens/`).
 
 ## Run locally
 
