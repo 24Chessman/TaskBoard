@@ -55,14 +55,14 @@ Task details open as a **modal on the board** (not a separate route), and commen
 ### 3.3 Create and work on a task
 
 1. On the board, clicks "Add task" (top of the To Do column).
-2. Modal opens: title (required), description, priority, assignee (project members only), labels, due date, optional GitHub issue URL.
+2. Modal opens: title (required), description, priority, lead (project members only), labels, due date, optional GitHub issue URL.
 3. Submits. The card appears in To Do.
 4. Opens the card to see the detail modal. Changes status by dropdown (or drag-and-drop if built), which sends a status update. The card moves to the new column.
 5. Edits fields and saves, or deletes the task after a confirmation dialog.
 
 ### 3.4 Filter the board
 
-1. Uses the filter bar above the board: status, priority, assignee, label, due date, text search.
+1. Uses the filter bar above the board: status, priority, lead, label, due date, text search.
 2. The board refetches with the chosen filters. A "Clear filters" button resets them.
 
 ### 3.5 Comment on a task

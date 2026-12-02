@@ -8,7 +8,7 @@
 
 ## 1. Overview
 
-TaskBoard is a lightweight project and task tracker (a mini-Jira). Teams create projects, invite members, and manage work on a Kanban board with columns for To Do, In Progress, Review, and Done. Every task carries an assignee, priority, labels, and a due date. Members discuss tasks through comments, every change is recorded in an activity log, and a dashboard shows progress at a glance.
+TaskBoard is a lightweight project and task tracker (a mini-Jira). Teams create projects, invite members, and manage work on a Kanban board with columns for To Do, In Progress, Review, and Done. Every task carries a lead, priority, labels, and a due date. Members discuss tasks through comments, every change is recorded in an activity log, and a dashboard shows progress at a glance.
 
 ## 2. Problem Statement
 
@@ -23,7 +23,7 @@ Small student and early-stage teams track work in chats, spreadsheets, or memory
 
 **Goals (v1)**
 - Register, log in, and manage projects and members securely
-- Create, assign, filter, and move tasks across a Kanban board
+- Create tasks, set a lead, filter, and move tasks across a Kanban board
 - Collaborate through task comments, with an activity trail
 - Show project progress through dashboard charts
 - Satisfy every IT645 rubric item with a deployed, demo-ready app
@@ -40,7 +40,7 @@ Small student and early-stage teams track work in chats, spreadsheets, or memory
 |------|-------|--------------|
 | **Admin** | Whole system | View and manage all users and projects, remove abusive content |
 | **Owner** | One project | Edit or delete the project, add or remove members, manage all tasks |
-| **Member** | One project | Create tasks, edit assigned tasks, move tasks, comment |
+| **Member** | One project | Create tasks, edit tasks they lead, move tasks, comment |
 
 *Proposed model: Admin is a global role on the user account. Owner and Member are per-project roles. A project creator automatically becomes its Owner.*
 
@@ -60,9 +60,9 @@ Small student and early-stage teams track work in chats, spreadsheets, or memory
 
 **M3. Tasks and Kanban Board** *(Naitik)*
 - Create, view, edit, and delete tasks
-- Fields: title, description, status, priority, assignee, **labels**, **due date**
+- Fields: title, description, status, priority, lead, **labels**, **due date**
 - Move tasks between columns (status update)
-- Filter and sort by status, priority, assignee, label, and due date
+- Filter and sort by status, priority, lead, label, and due date
 - Minimal GitHub issue lookup: attach an issue URL to a task and show its title and state (satisfies the third-party API requirement)
 
 **M4. Comments, Activity, and Dashboard** *(Jaydip)*

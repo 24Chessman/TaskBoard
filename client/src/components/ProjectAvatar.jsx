@@ -1,7 +1,8 @@
 // ProjectAvatar props: name (the project name), size ("sm" | "md" | "lg", default "md"), className.
-// A rounded square with the project's initials on a soft colour that depends on the name.
+// A rounded square with the project's initials (first letter of the first two words, see utils/initials.js) on a soft
+// colour that depends on the name.
+import { getProjectInitials } from '../utils/initials.js';
 import { colorForName } from '../utils/nameColors.js';
-import { getInitials } from './Avatar.jsx';
 
 const sizes = {
   sm: 'h-8 w-8 rounded-md text-xs',
@@ -16,7 +17,7 @@ const ProjectAvatar = ({ name, size = 'md', className = '' }) => (
     title={name}
     className={`inline-flex shrink-0 select-none items-center justify-center font-semibold ${sizes[size] || sizes.md} ${colorForName(name)} ${className}`}
   >
-    {getInitials(name)}
+    {getProjectInitials(name)}
   </span>
 );
 

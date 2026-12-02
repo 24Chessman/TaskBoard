@@ -230,15 +230,15 @@ Shared components must keep their existing prop names so existing screens keep w
 
 **Board.**
 - Header: breadcrumb, title, and primary "Add task" button.
-- **Compact toolbar** in one row: search with icon, AvatarGroup of members as clickable assignee filters, a "Filters" button (`ListFilter`) with a count badge that opens a popover holding priority, label and due-before, and a "Clear" icon button when filters are active. Filters stay in the URL.
+- **Compact toolbar** in one row: search with icon, AvatarGroup of members as clickable lead filters, a "Filters" button (`ListFilter`) with a count badge that opens a popover holding priority, label and due-before, and a "Clear" icon button when filters are active. Filters stay in the URL.
 - **Columns:** sentence-case title with the status icon, a count pill, and a small `Plus` icon button. Cards stack with `gap-2`. An inline **quick add** at the bottom of each column: click to reveal a text field, Enter creates a task with that status, Esc cancels.
-- **Card anatomy (top to bottom):** title (two lines max), then a footer row with PriorityBadge icon, up to two label chips plus "+n", a due-date chip with `Calendar` (red with `AlarmClock` when overdue and not done), and the assignee Avatar at the far right. Whole card is one focusable button; hover raises it.
+- **Card anatomy (top to bottom):** title (two lines max), then a footer row with PriorityBadge icon, up to two label chips plus "+n", a due-date chip with `Calendar` (red with `AlarmClock` when overdue and not done), and the lead Avatar at the far right. Whole card is one focusable button; hover raises it.
 - Empty column shows a faint dashed outline and "No tasks" (no tall empty block); columns have a sensible min height.
 - Horizontal scroll on small screens as before.
 
 **Task drawer (replaces the centred task modal for viewing and editing).** Two panes on desktop, stacked on mobile.
 - Left pane: large title, description, then the comments section.
-- Right pane "Details": status (lozenge-style select, changes immediately), assignee, priority, labels, due date, created by and date, GitHub issue (M4.5). An Edit button switches to the existing form behaviour; Delete is in a "more" menu (`MoreHorizontal`) and still confirms. The same validation and permission rules apply as today.
+- Right pane "Details": status (lozenge-style select, changes immediately), lead, priority, labels, due date, created by and date, GitHub issue (M4.5). An Edit button switches to the existing form behaviour; Delete is in a "more" menu (`MoreHorizontal`) and still confirms. The same validation and permission rules apply as today.
 - Creating a task keeps a compact modal, not the drawer.
 
 **Comments.** Compact rows with Avatar, name, relative time, and hover-only icon buttons for Edit and Delete (always visible on touch screens).
