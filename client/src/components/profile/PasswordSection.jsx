@@ -6,7 +6,7 @@ import { updateUser } from '../../api/users.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import Button from '../Button.jsx';
 import ErrorMessage from '../ErrorMessage.jsx';
-import Input from '../Input.jsx';
+import PasswordInput from '../PasswordInput.jsx';
 import SettingsSection from '../settings/SettingsSection.jsx';
 import readServerError from './readServerError.js';
 
@@ -64,28 +64,25 @@ const PasswordSection = ({ user, onUpdated }) => {
               {/* Lets password managers know which account this password belongs to */}
               <input type="text" name="username" autoComplete="username" value={user.email} readOnly tabIndex={-1} aria-hidden="true" className="sr-only" />
               {formError && <ErrorMessage message={formError} />}
-              <Input
+              <PasswordInput
                 label="Current password"
                 name="currentPassword"
-                type="password"
                 autoComplete="current-password"
                 value={values.currentPassword}
                 onChange={handleChange}
                 error={fieldErrors.currentPassword}
               />
-              <Input
+              <PasswordInput
                 label="New password"
                 name="newPassword"
-                type="password"
                 autoComplete="new-password"
                 value={values.newPassword}
                 onChange={handleChange}
                 error={fieldErrors.newPassword}
               />
-              <Input
+              <PasswordInput
                 label="Confirm new password"
                 name="confirmPassword"
-                type="password"
                 autoComplete="new-password"
                 value={values.confirmPassword}
                 onChange={handleChange}

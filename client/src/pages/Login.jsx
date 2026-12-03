@@ -8,6 +8,7 @@ import AuthLayout from '../components/auth/AuthLayout.jsx';
 import Button from '../components/Button.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import Input from '../components/Input.jsx';
+import PasswordInput from '../components/PasswordInput.jsx';
 import useAuth from '../hooks/useAuth.js';
 
 const EMAIL_PATTERN = /^\S+@\S+\.\S+$/;
@@ -80,10 +81,9 @@ const Login = () => {
           onChange={handleChange}
           error={fieldErrors.email}
         />
-        <Input
+        <PasswordInput
           label="Password"
           name="password"
-          type="password"
           autoComplete="current-password"
           leadingIcon={Lock}
           value={values.password}
