@@ -156,7 +156,7 @@ The full contract (data model, endpoints, authorization rules, validation) is in
 
 ## Testing
 
-The API is tested with eight Postman collections in `docs/postman/` (auth, users, projects, tasks, comments, activity, dashboard, github), covering 158 requests. They run against a live server and database. With the server running, from the repository root:
+The API is tested with eight Postman collections in `docs/postman/` (auth, users, projects, tasks, comments, activity, dashboard, github), covering 159 requests. They run against a live server and database. With the server running, from the repository root:
 
 ```
 npx newman run docs/postman/<name>.postman_collection.json --env-var baseUrl=http://localhost:5000/api --timeout-request 20000 --delay-request 100

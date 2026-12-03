@@ -130,7 +130,7 @@ All paths start with `/api`. "Auth" means a valid JWT is required. `P-Member` me
 
 `sort` accepts `dueDate`, `-dueDate`, `priority`, `createdAt`, `-createdAt`.
 
-**GitHub lookup.** `GET /github/issue?url=` returns `{ success: true, data: { url, title, state } }`: `url` in canonical form, `title` up to 200 characters, `state` `open` or `closed` (merged pull requests report `closed`). Only `https://github.com` issue and pull request links are accepted. Errors: 400 invalid or non-GitHub url, 401 no token, 404 issue not found or private, 429 GitHub rate limit, 502 GitHub unreachable. Successful lookups are cached in memory for 5 minutes (up to 100 entries).
+**GitHub lookup.** `GET /github/issue?url=` returns `{ success: true, data: { url, title, state } }`: `url` in canonical form, `title` up to 200 characters, `state` `open` or `closed` (merged pull requests report `closed`). Only `https://github.com` issue and pull request links are accepted. One redirect from GitHub (a renamed repository) is followed, and only to `https://api.github.com`. Errors: 400 invalid or non-GitHub url, 401 no token, 404 issue not found or private, 429 GitHub rate limit, 502 GitHub unreachable. Successful lookups are cached in memory for 5 minutes (up to 100 entries).
 
 ### 3.4 Comments, Activity, Dashboard (Jaydip)
 
