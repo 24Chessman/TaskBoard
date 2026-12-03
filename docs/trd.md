@@ -117,6 +117,7 @@ All secrets live in `.env` (listed in `.gitignore`), with a matching `.env.examp
 | `JWT_EXPIRES_IN` | Token lifetime |
 | `CLIENT_ORIGIN` | Allowed CORS origin (development) |
 | `GITHUB_TOKEN` | Optional, raises GitHub rate limit |
+| `AUTH_RATE_LIMIT_MAX` | Optional, login and register attempts per IP in 15 minutes (default 20) |
 
 Frontend (Vite) only gets non-secret values, for example `VITE_API_BASE_URL`.
 

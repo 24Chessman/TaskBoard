@@ -36,7 +36,7 @@ Replace `<name>` with `auth`, `users`, `projects`, `tasks`, `comments`, `activit
 
 | Collection | Covers | Requests run | Assertions | Failed |
 |------------|--------|--------------|------------|--------|
-| `auth` | register, login, me, validation, wrong password, malformed token | 8 | 14 | 0 |
+| `auth` | register, login, me, validation, wrong password, malformed token | 8 | 15 | 0 |
 | `users` | search (query params), profile edit, 403 checks; Admin folder optional | 18 (24 with admin) | 25 | 0 |
 | `projects` | CRUD, archive, members, list query params, owner-only 403s | 21 | 28 | 0 |
 | `tasks` | CRUD, status PATCH, filters, search, sort, paging, 403s | 26 | 35 | 0 |

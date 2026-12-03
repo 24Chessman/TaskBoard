@@ -94,6 +94,7 @@ Prerequisites: Node.js 18 or newer, npm, and a MongoDB database (the project use
    | `JWT_EXPIRES_IN` | Lifetime of a token |
    | `CLIENT_ORIGIN` | Allowed origin for CORS (default `http://localhost:5173` in development) |
    | `GITHUB_TOKEN` | Optional GitHub token for higher GitHub API rate limits |
+   | `AUTH_RATE_LIMIT_MAX` | Optional: failed logins, and register requests, allowed per IP address in 15 minutes (default 20) |
    | `ADMIN_NAME` | Name of the admin account created by `npm run seed:admin` |
    | `ADMIN_EMAIL` | Email of that admin account |
    | `ADMIN_PASSWORD` | Password of that admin account (at least 6 characters) |
@@ -188,7 +189,7 @@ The app deploys as one web service (Render is the host named in `docs/trd.md`) w
 | Health check path | `/api/health` |
 | Node version | 18 or newer |
 
-Required environment variables: `NODE_ENV=production`, `MONGO_URI`, `JWT_SECRET` (at least 32 characters). Optional: `JWT_EXPIRES_IN`, `GITHUB_TOKEN`, and `CLIENT_ORIGIN` (only when a client on another origin calls the API). The host supplies `PORT`.
+Required environment variables: `NODE_ENV=production`, `MONGO_URI`, `JWT_SECRET` (at least 32 characters). Optional: `JWT_EXPIRES_IN`, `GITHUB_TOKEN`, `AUTH_RATE_LIMIT_MAX`, and `CLIENT_ORIGIN` (only when a client on another origin calls the API). The host supplies `PORT`.
 
 In production the server refuses to start when `MONGO_URI` or `JWT_SECRET` is missing, or when `JWT_SECRET` is shorter than 32 characters. In MongoDB Atlas, Network Access must allow the host's outbound connections.
 
@@ -205,7 +206,7 @@ Course: IT645, DA-IICT.
 
 ## Known limitations
 
-- The server has no rate limiting.
+- Rate limiting covers only login and register (per IP address, kept in server memory); the other endpoints have none.
 - There is no Content-Security-Policy header: the client loads Google Fonts and uses inline styles. Other basic security headers are set.
 - The GitHub lookup cache is held in server memory (up to 100 entries for 5 minutes) and is lost on restart.
 - A task has a single lead (stored in the field `assignee`).

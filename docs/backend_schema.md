@@ -101,6 +101,8 @@ All paths start with `/api`. "Auth" means a valid JWT is required. `P-Member` me
 | PATCH | `/users/:userId/role` | Admin | Change role | 200 |
 | DELETE | `/users/:userId` | Admin | Delete user | 204 |
 
+**Rate limit.** `POST /auth/register` and `POST /auth/login` answer 429 `{ success: false, message }` after 20 attempts per IP address in 15 minutes (`AUTH_RATE_LIMIT_MAX` changes the number). Login counts failed attempts only; register counts every request.
+
 ### 3.2 Projects and Members (Jay)
 
 | Method | Path | Access | Purpose | Success |
