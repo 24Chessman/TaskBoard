@@ -88,3 +88,8 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* PasswordInput has its own show / hide button: hide Edge's built-in one so there are never two */
+.password-input input::-ms-reveal {
+  display: none;
+}
