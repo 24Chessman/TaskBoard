@@ -32,6 +32,8 @@ npx newman run docs/postman/<name>.postman_collection.json --env-var baseUrl=htt
 
 Replace `<name>` with `auth`, `users`, `projects`, `tasks`, `comments`, `activity`, `dashboard` or `github`. Add `--reporters cli,json --reporter-json-export <file>` to save a JSON report. Atlas can fail now and then with a TLS or timeout error: run the collection again before treating it as a failure.
 
+Registration is rate limited (20 requests per IP in 15 minutes by default), so before running all eight collections back to back, start the local server with a higher `AUTH_RATE_LIMIT_MAX` (for example 1000).
+
 ## Expected result (Newman 6.2.3, backend on localhost, Atlas database)
 
 | Collection | Covers | Requests run | Assertions | Failed |
