@@ -36,14 +36,14 @@ Replace `<name>` with `auth`, `users`, `projects`, `tasks`, `comments`, `activit
 
 | Collection | Covers | Requests run | Assertions | Failed |
 |------------|--------|--------------|------------|--------|
-| `auth` | register, login, me, validation, wrong password, malformed token | 8 | 14 | 0 |
+| `auth` | register, login, me, validation, wrong password, malformed token | 8 | 15 | 0 |
 | `users` | search (query params), profile edit, 403 checks; Admin folder optional | 18 (24 with admin) | 25 | 0 |
 | `projects` | CRUD, archive, members, list query params, owner-only 403s | 21 | 28 | 0 |
 | `tasks` | CRUD, status PATCH, filters, search, sort, paging, 403s | 26 | 35 | 0 |
 | `comments` | CRUD, paging, author/owner rules, 403s | 29 | 35 | 0 |
 | `activity` | feed content, paging, limit cap, read-only feed, cascade delete | 15 | 19 | 0 |
 | `dashboard` | counts per project, access rules, query injection ignored | 17 | 30 | 0 |
-| `github` | issue lookup, URL validation, 401, valid PR (needs internet) | 18 | 31 | 0 |
+| `github` | issue lookup, URL validation, 401, valid PR (needs internet) | 19 | 33 | 0 |
 
 ## Things to know
 
@@ -53,17 +53,17 @@ Replace `<name>` with `auth`, `users`, `projects`, `tasks`, `comments`, `activit
 
 ## Rubric coverage (backend_schema.md section 3.6)
 
-Counts are requests across all collections (158 total: 55 POST, 59 GET, 17 PUT, 8 PATCH, 19 DELETE).
+Counts are requests across all collections (159 total: 55 POST, 60 GET, 17 PUT, 8 PATCH, 19 DELETE).
 
 | Requirement | Requests that exercise it | Count |
 |-------------|---------------------------|-------|
-| GET | e.g. "Get project", "List tasks - sorted by priority with paging", "Get the feed (A)" | 59 |
+| GET | e.g. "Get project", "List tasks - sorted by priority with paging", "Get the feed (A)" | 60 |
 | POST | e.g. "Register", "Create task", "Add comment", "Add member" | 55 |
 | PUT | e.g. "Update project", "Update task", "Edit comment", users profile update | 17 |
 | PATCH | "Change task status (A)", "Archive project (A)", "Change role as normal user (A)" (403), admin role change (optional folder) | 8 |
 | DELETE | "Delete project", "Delete task", comments delete, "Delete user as normal user (A deletes B)" (403) | 19 |
 | Route parameters (`:projectId`, `:taskId`, `:commentId`, `:userId`) | any request using `{{projectId}}`, `{{taskId}}`, `{{commentId}}`, `{{userId}}` | 104 |
-| Query parameters: filter, search, sort, pagination | tasks filter/search/sort/paging, "List projects with query params (A)", "Search users by name (A)", comments and activity `page`/`limit`, github `url` | 23 |
+| Query parameters: filter, search, sort, pagination | tasks filter/search/sort/paging, "List projects with query params (A)", "Search users by name (A)", comments and activity `page`/`limit`, github `url` | 24 |
 | Custom middleware: `projectAccess` | outsider 403 requests in projects, tasks, comments, activity, dashboard | 18 (all 403 checks) |
 | Custom middleware: `requireRole` | "Change role as normal user (A)", "Delete user as normal user (A deletes B)" (403) | 2 (plus 4 in the optional admin folder) |
 | Custom middleware: `activityLogger` | the activity collection: "Create project (A) - logs project.created", "Create task (A) - logs task.created", "Move task to Review (A) - logs task.status_changed", then the feed requests | 5 |

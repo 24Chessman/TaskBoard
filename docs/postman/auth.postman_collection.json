@@ -122,6 +122,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
+              "pm.test('rate limit headers are sent on login', () => pm.response.to.have.header('RateLimit-Limit'));",
               "pm.test('status is 401', () => pm.response.to.have.status(401));",
               "pm.test('generic message', () => pm.expect(pm.response.json().message).to.eql('Invalid email or password'));"
             ]

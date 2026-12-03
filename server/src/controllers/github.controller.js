@@ -14,6 +14,19 @@ const CACHE_TTL_MS = 5 * 60 * 1000;
 const NOT_FOUND = 'GitHub issue not found (it may be private or the number is wrong)';
 const RATE_LIMIT = 'GitHub rate limit reached, try again in a few minutes';
 const UNREACHABLE = 'Could not reach GitHub';
+const REDIRECTS = [301, 302, 307, 308];
+
+// The only redirect target we follow (GitHub redirects renamed or moved repositories): https on api.github.com itself,
+// so the request and the token never go to another host.
+const redirectTarget = (location) => {
+  try {
+    const url = new URL(location);
+    const safe = url.protocol === 'https:' && url.hostname === 'api.github.com' && !url.port && !url.username && !url.password;
+    return safe ? url.href : null;
+  } catch {
+    return null;
+  }
+};
 
 // A small cache of successful lookups, keyed by canonical URL. A Map keeps insertion order, so the first key is the oldest.
 export const createIssueCache = ({ max = CACHE_MAX, ttlMs = CACHE_TTL_MS, now = () => Date.now() } = {}) => {
@@ -56,11 +69,13 @@ export const lookupGithubIssue = async (parsed, { fetchFn = (...args) => fetch(.
   let response;
   let body;
   try {
-    response = await fetchFn(`https://api.github.com/repos/${parsed.owner}/${parsed.repo}/issues/${parsed.number}`, {
-      headers,
-      redirect: 'manual',
-      signal: controller.signal,
-    });
+    // Redirects are never followed automatically; one safe hop is followed by hand, inside the same 5 s budget
+    const options = { headers, redirect: 'manual', signal: controller.signal };
+    response = await fetchFn(`https://api.github.com/repos/${parsed.owner}/${parsed.repo}/issues/${parsed.number}`, options);
+    if (REDIRECTS.includes(response.status)) {
+      const target = redirectTarget(response.headers.get('location'));
+      if (target) response = await fetchFn(target, options);
+    }
     if (response.status >= 200 && response.status < 300) body = await response.json();
   } catch {
     throw new ApiError(502, UNREACHABLE);
@@ -70,7 +85,7 @@ export const lookupGithubIssue = async (parsed, { fetchFn = (...args) => fetch(.
 
   if (response.status === 404) throw new ApiError(404, NOT_FOUND);
   if (response.status === 403 || response.status === 429) throw new ApiError(429, RATE_LIMIT);
-  // Anything else that is not a plain success (a redirect included) is an error: we never follow it to another host
+  // Anything else that is not a plain success is an error, including a second redirect or one to another host
   if (response.status < 200 || response.status >= 300 || !body || typeof body.title !== 'string') {
     throw new ApiError(502, UNREACHABLE);
   }

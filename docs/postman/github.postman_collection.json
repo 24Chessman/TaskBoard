@@ -171,6 +171,48 @@
           }
         },
         {
+          "name": "Renamed repository follows one redirect (needs internet)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 after the redirect, or 429 (GitHub rate limit)', () => pm.expect(pm.response.code).to.be.oneOf([200, 429]));",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test('keeps the url that was asked for', () => pm.expect(pm.response.json().data.url).to.eql('https://github.com/facebook/react/issues/1'));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/github/issue?url=https://github.com/facebook/react/issues/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "github",
+                "issue"
+              ],
+              "query": [
+                {
+                  "key": "url",
+                  "value": "https://github.com/facebook/react/issues/1"
+                }
+              ]
+            }
+          }
+        },
+        {
           "name": "Not a GitHub issue link - 400",
           "event": [
             {
