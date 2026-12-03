@@ -14,7 +14,7 @@ Set on every collection (all have defaults; nothing else is needed):
 
 `users` also has `adminEmail` and `adminPassword` (empty). They are only for the optional "Admin (optional)" folder. Fill them locally (create the admin with `npm run seed:admin` in `server/`); never commit values. When either is empty the whole folder is skipped, so the collection still passes.
 
-The `github` collection has one request that needs internet ("Valid public pull request (needs internet)"); it calls the real GitHub API.
+The `github` collection has two requests that need internet ("Valid public pull request (needs internet)" and "Renamed repository follows one redirect (needs internet)"); they call the real GitHub API.
 
 ## Run in the Postman app
 
@@ -37,13 +37,13 @@ Replace `<name>` with `auth`, `users`, `projects`, `tasks`, `comments`, `activit
 | Collection | Covers | Requests run | Assertions | Failed |
 |------------|--------|--------------|------------|--------|
 | `auth` | register, login, me, validation, wrong password, malformed token | 8 | 15 | 0 |
-| `users` | search (query params), profile edit, 403 checks; Admin folder optional | 18 (24 with admin) | 25 | 0 |
+| `users` | search (query params), profile edit, 403 checks; Admin folder optional | 18 (24 with admin) | 25 (34 with admin) | 0 |
 | `projects` | CRUD, archive, members, list query params, owner-only 403s | 21 | 28 | 0 |
 | `tasks` | CRUD, status PATCH, filters, search, sort, paging, 403s | 26 | 35 | 0 |
 | `comments` | CRUD, paging, author/owner rules, 403s | 29 | 35 | 0 |
 | `activity` | feed content, paging, limit cap, read-only feed, cascade delete | 15 | 19 | 0 |
 | `dashboard` | counts per project, access rules, query injection ignored | 17 | 30 | 0 |
-| `github` | issue lookup, URL validation, 401, valid PR (needs internet) | 19 | 33 | 0 |
+| `github` | issue lookup, URL validation, 401, valid PR and renamed repository (need internet) | 19 | 33 | 0 |
 
 ## Things to know
 
