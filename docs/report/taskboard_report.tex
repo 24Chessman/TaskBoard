@@ -81,7 +81,7 @@
 \vspace{0.6em}
 {\Large A Kanban-based project and task tracker\par}
 \vspace{0.3em}
-{\large Project report\par}
+{\large Project report, release v1.1\par}
 \vspace{2.4cm}
 \begin{tabular}{@{}ll@{}}
 Faculty & Dr.\ Shruti Bhilare\\[0.3em]
@@ -97,12 +97,12 @@ Source code & \url{https://github.com/24Chessman/TaskBoard}\\
 Naitik Sutariya & 202512006 & Tasks and Board, GitHub issue lookup\\
 Harshal Prajapati & 202512013 & Authentication, Users, activity logger\\
 Jay Trivedi & 202512123 & Projects and Teams\\
-Jaydip & 202512090 & Comments, Activity feed, Dashboard\\
+Jaydip Chaudhari & 202512090 & Comments, Activity feed, Dashboard\\
 \bottomrule
 \end{tabular}
 
 \vfill
-{\large November 2026\par}
+{\large December 2026\par}
 \end{titlepage}
 
 \tableofcontents
@@ -214,6 +214,7 @@ Runtime & Node.js & 18 or newer (22.19 used for testing)\\
 Server & Express & 4.22.3\\
 Server & Mongoose & 8.24.5\\
 Server & jsonwebtoken, bcryptjs & 9.0.3, 3.0.3\\
+Server & express-rate-limit & 8.7.5\\
 Client & React, React Router & 18.3.1, 6.30.6\\
 Client & Vite, Tailwind CSS & 8.3.5, 3.4.19\\
 Client & axios, Recharts, lucide-react & 1.21.0, 3.10.1, 1.66.0\\
@@ -231,7 +232,7 @@ Each request passes through the same chain in \code{app.js}: security headers, C
 
 \subsection{Repository layout}
 \begin{itemize}
-  \item \code{server/src}: \code{controllers} (8 files), \code{middleware} (9), \code{models} (5), \code{routes} (8), \code{config}, \code{scripts}, \code{utils}.
+  \item \code{server/src}: \code{controllers} (8 files), \code{middleware} (10), \code{models} (5), \code{routes} (8), \code{config}, \code{scripts}, \code{utils}.
   \item \code{client/src}: \code{api}, \code{components} (grouped by feature), \code{context}, \code{hooks} (8), \code{pages} (14), \code{routes} (4 guards), \code{utils}.
   \item \code{docs}: product requirements, technical requirements, application flow, API contract, design system, eight Postman collections.
   \item \code{.github/workflows}: the continuous-integration workflow.
@@ -293,7 +294,7 @@ The API lives under \path{/api}, uses JSON, and has 29 endpoints plus a public h
 \begin{itemize}
   \item Success: \code{\{ success: true, data \}}; lists add \code{page}, \code{limit} and \code{total}.
   \item Error: \code{\{ success: false, message, errors: [\{ field, message \}] \}}.
-  \item Status codes: 200, 201, 204 (delete, no body), 400 (validation, bad identifier), 401, 403, 404, 409 (duplicate), 429 and 502 (GitHub lookup).
+  \item Status codes: 200, 201, 204 (delete, no body), 400 (validation, bad identifier), 401, 403, 404, 409 (duplicate), 429 (too many attempts, or GitHub's rate limit) and 502 (GitHub lookup).
   \item Paging: projects default 10 (maximum 50), tasks 50 (100), comments 50 (100), activity 10 (50).
   \item Task list filters: \code{status}, \code{priority}, \code{assignee}, \code{label}, \code{dueBefore}, \code{search}, \code{sort}, \code{page}, \code{limit}.
 \end{itemize}
@@ -340,7 +341,7 @@ The API lives under \path{/api}, uses JSON, and has 29 endpoints plus a public h
 \endgroup
 
 \subsection{GitHub issue lookup}
-A task can carry a link to a GitHub issue or pull request. The client sends the link to \path{/github/issue}; the server parses it strictly, builds the request to \path{api.github.com} from the parsed owner, repository and number, and returns only the title and the state (open or closed). Only \code{https} links on \code{github.com} with a path of the form \path{/owner/repo/issues/N} or \path{/pull/N} are accepted. The request has a five-second timeout, redirects are never followed, successful answers are cached in memory (100 entries, 5 minutes), and an optional server-side token raises the GitHub rate limit. On save the server validates the link, the title (up to 200 characters) and the state.
+A task can carry a link to a GitHub issue or pull request. The client sends the link to \path{/github/issue}; the server parses it strictly, builds the request to \path{api.github.com} from the parsed owner, repository and number, and returns only the title and the state (open or closed). Only \code{https} links on \code{github.com} with a path of the form \path{/owner/repo/issues/N} or \path{/pull/N} are accepted. If GitHub answers with 301, 302, 307 or 308 (a renamed or moved repository), the server follows exactly one redirect, and only to an \code{https} address on \code{api.github.com} with no port or user name; any other target, or a second redirect, is reported as unreachable. Both requests share one five-second timeout. Successful answers are cached in memory (100 entries, 5 minutes), and an optional server-side token raises the GitHub rate limit. On save the server validates the link, the title (up to 200 characters) and the state.
 
 % ------------------------------------------------------------ 6
 \section{Security}
@@ -349,6 +350,7 @@ A task can carry a link to a GitHub issue or pull request. The client sends the 
   \item \textbf{Tokens:} a JWT signed with a secret from the environment carries only the user identifier and expires after 7 days by default. The client keeps it in \code{localStorage} and sends it as a Bearer header; any 401 clears it and returns the user to the login page. The server rejects missing, malformed, expired and invalid tokens and tokens of deleted users.
   \item \textbf{Authorisation} is checked on the server for every route, in addition to the guards in the interface.
   \item \textbf{Input validation:} identifiers, enumerations, lengths and types are checked before saving; query values must be plain strings, which blocks operator injection.
+  \item \textbf{Rate limiting:} login and registration are limited per IP address over 15 minutes with \code{express-rate-limit}. Login counts failed attempts only; registration counts every request. The default limit is 20, configurable with \code{AUTH\_RATE\_LIMIT\_MAX}. Above it the server answers 429 with the message ``Too many attempts. Please wait a few minutes and try again.'' On Render the application sees the proxy address rather than the visitor's, so the counter is shared between clients; the deployed limit is therefore set to 200.
   \item \textbf{Headers:} \code{X-Content-Type-Options}, \code{X-Frame-Options: DENY}, \code{Referrer-Policy} and \code{Permissions-Policy} are set on every response; \code{X-Powered-By} is disabled.
   \item \textbf{CORS:} in production no cross-origin headers are sent unless origins are listed in the optional variable \code{CLIENT\_ORIGIN}.
   \item \textbf{Start-up checks:} in production the server refuses to start when \code{MONGO\_URI} is missing or \code{JWT\_SECRET} is missing, shorter than 32 characters or looks like a placeholder. The message names the variable and never prints its value.
@@ -389,7 +391,7 @@ The board uses \code{@dnd-kit/core}. A card is picked up by mouse (after 8~px of
 The interface follows a written design system (\code{docs/design.md}): a cobalt primary colour (\#1D4ED8), IBM Plex Sans with IBM Plex Mono for identifiers and counters, slate neutrals, borders instead of shadows, consistent corner radii, icons from one library, no gradients and no emoji. Only one menu or popover is open at a time and Escape closes the top layer only.
 
 \subsection{Accessibility and responsiveness}
-Each route sets its own page title. Dialogs and drawers trap and restore focus; icon-only buttons have names; form errors are linked to their fields; animation is reduced when the user asks for it. Text contrast was measured on 123 text and background combinations across nine pages, with a lowest ratio of 4.55:1 against the 4.5:1 requirement. Tap targets are at least 40~px on phones and the page does not scroll sideways at 360~px.
+Each route sets its own page title. Dialogs and drawers trap and restore focus; icon-only buttons have names; form errors are linked to their fields; password fields on the Login, Register and Profile pages have a show/hide button; animation is reduced when the user asks for it. Text contrast was measured on 123 text and background combinations across nine pages, with a lowest ratio of 4.55:1 against the 4.5:1 requirement. Tap targets are at least 40~px on phones and the page does not scroll sideways at 360~px.
 
 \subsection{Screenshots}
 The screenshots show the application with a small example project (two users, eight tasks).
@@ -417,7 +419,7 @@ The screenshots show the application with a small example project (two users, ei
 \section{Testing and quality assurance}
 
 \subsection{API tests}
-The API is tested with eight Postman collections, one per resource, run from the command line with Newman. All requests and assertions passed against the local server on the day this report was prepared.
+The API is tested with eight Postman collections, one per resource, run from the command line with Newman. All requests and assertions passed against the local server in the last full run, made after the final hardening with the rate limit raised for that run.
 
 \begin{table}[H]
 \centering\small
@@ -425,20 +427,22 @@ The API is tested with eight Postman collections, one per resource, run from the
 \toprule
 \textbf{Collection} & \textbf{Requests} & \textbf{Assertions} & \textbf{Failed}\\
 \midrule
-auth & 8 & 14 & 0\\
+auth & 8 & 15 & 0\\
 users (with the administrator folder) & 24 & 34 & 0\\
 projects & 21 & 28 & 0\\
 tasks & 26 & 35 & 0\\
 comments & 29 & 35 & 0\\
 activity & 15 & 19 & 0\\
 dashboard & 17 & 30 & 0\\
-github & 18 & 31 & 0\\
+github & 19 & 33 & 0\\
 \midrule
-\textbf{Total} & \textbf{158} & \textbf{226} & \textbf{0}\\
+\textbf{Total} & \textbf{159} & \textbf{229} & \textbf{0}\\
 \bottomrule
 \end{tabular}
 \caption{Newman results.}
 \end{table}
+
+The server dependency audit (\code{npm audit}) reported 2 high and 2 moderate advisories before the final hardening and 2 moderate ones after it, both in development tooling.
 
 \subsection{Continuous integration}
 A GitHub Actions workflow runs on every pull request and every push to the main branch. One job builds the client. A second job starts a MongoDB container, installs the server, syntax-checks every server file, builds the client, starts the server in production mode with a secret generated for that run, checks the health endpoint, the landing page and the JSON 404, and runs the authentication and task collections. The workflow uses only official actions and no repository secrets.
@@ -447,7 +451,7 @@ A GitHub Actions workflow runs on every pull request and every push to the main 
 Twelve scripted steps were run in a real Chromium browser against the local application, at desktop and 360~px width: landing page, registration and login, project and task creation, board filters and drag and drop with mouse and keyboard, task drawer and comments, GitHub issue link, dashboard figures cross-checked against the API, member rights, profile changes, administration, deletion cascades, deep links with back and forward navigation, and an offline simulation. All steps passed. During the run, a few defects in the test scripts were corrected; the application itself needed only a wording change in two server messages.
 
 \subsection{Build size}
-The production build produces a main script of 400.98~kB (127.32~kB compressed) and a separate 336.52~kB dashboard chunk (98.81~kB compressed) that loads only when the dashboard is opened.
+The production build produces a main script of 402.16~kB (127.76~kB compressed) and a separate 336.52~kB dashboard chunk (98.81~kB compressed) that loads only when the dashboard is opened.
 
 % ------------------------------------------------------------ 9
 \section{Deployment}
@@ -469,11 +473,11 @@ Node version & 18 or newer\\
 \caption{Hosting settings.}
 \end{table}
 
-Configuration uses environment variables only: \code{NODE\_ENV}, \code{MONGO\_URI} and \code{JWT\_SECRET} are required; \code{JWT\_EXPIRES\_IN}, \code{CLIENT\_ORIGIN} and \code{GITHUB\_TOKEN} are optional; the host provides \code{PORT}. The first administrator is created with \code{npm run seed:admin}, which reads \code{ADMIN\_NAME}, \code{ADMIN\_EMAIL} and \code{ADMIN\_PASSWORD}. The production server serves hashed files under \path{/assets/} with a one-year cache and the page shell without caching; unknown page addresses return the application shell and unknown files return a plain 404.
+Configuration uses environment variables only: \code{NODE\_ENV}, \code{MONGO\_URI} and \code{JWT\_SECRET} are required; \code{JWT\_EXPIRES\_IN}, \code{CLIENT\_ORIGIN}, \code{GITHUB\_TOKEN} and \code{AUTH\_RATE\_LIMIT\_MAX} are optional; the host provides \code{PORT}. The first administrator is created with \code{npm run seed:admin}, which reads \code{ADMIN\_NAME}, \code{ADMIN\_EMAIL} and \code{ADMIN\_PASSWORD}. The production server serves hashed files under \path{/assets/} with a one-year cache and the page shell without caching; unknown page addresses return the application shell and unknown files return a plain 404.
 
 % ------------------------------------------------------------ 10
 \section{Team organisation and contributions}
-Work was split by module, with each member responsible for the backend and the interface of their modules. Changes were made on feature branches and merged by pull request with a merge commit, which gave 37 merged pull requests between 15 October and 7 November 2026. The repository holds 135 non-merge commits.
+Work was split by module, with each member responsible for the backend and the interface of their modules. Changes were made on feature branches and merged by pull request with a merge commit, which gave 43 merged pull requests. At release v1.1 the repository holds 150 non-merge commits, dated 15 October to 3 December 2026.
 
 \begin{table}[H]
 \centering\small
@@ -481,13 +485,13 @@ Work was split by module, with each member responsible for the backend and the i
 \toprule
 \textbf{Member} & \textbf{Modules} & \textbf{Commits} & \textbf{Main areas touched}\\
 \midrule
-Naitik Sutariya & Tasks and Board, GitHub lookup & 68 & board, task drawer, landing page, shell, GitHub URL parser, task controller\\
-Harshal Prajapati & Authentication, Users, activity logger & 25 & auth and profile pages, route guards, auth and role middleware, activity logger\\
-Jay Trivedi & Projects and Teams & 20 & project pages, member settings, project model and access middleware\\
-Jaydip & Comments, Activity, Dashboard & 22 & dashboard charts, comment section, activity feed\\
+Naitik Sutariya & Tasks and Board, GitHub lookup & 74 & board, task drawer, landing page, shell, GitHub URL parser, task controller\\
+Harshal Prajapati & Authentication, Users, activity logger & 27 & auth and profile pages, route guards, auth and role middleware, activity logger\\
+Jay Trivedi & Projects and Teams & 23 & project pages, member settings, project model and access middleware\\
+Jaydip Chaudhari & Comments, Activity, Dashboard & 26 & dashboard charts, comment section, activity feed\\
 \bottomrule
 \end{tabular}
-\caption{Commits by author name recorded in the repository (non-merge commits on main; counts for the first member combine three identities of the same person).}
+\caption{Commits by author name recorded in the repository (non-merge commits on main at release v1.1; the count for the first member combines all name and email identities of the same person).}
 \end{table}
 
 The numbers show where changes were recorded and are not a measure of effort. The code base has about 1\,980 lines in 42 server files and 7\,720 lines in 146 client files, with about 5\,500 lines of documentation and test collections.
@@ -495,8 +499,10 @@ The numbers show where changes were recorded and are not a measure of effort. Th
 % ------------------------------------------------------------ 11
 \section{Limitations and future work}
 \begin{itemize}
-  \item The API has no rate limiting, and no Content-Security-Policy header is sent because the interface loads web fonts and uses inline styles.
-  \item The GitHub lookup does not follow redirects on purpose, so a repository that GitHub has renamed or moved (for example the React repository) is reported as unreachable. Following exactly one redirect to \path{api.github.com} would fix this.
+  \item No Content-Security-Policy header is sent because the interface loads web fonts and uses inline styles.
+  \item The login token is kept in \code{localStorage}, where an injected script could read it, and it cannot be revoked: it stays valid until it expires or the user is deleted.
+  \item On Render the rate-limit counter is shared by all clients behind the same proxy address, and it is kept in server memory.
+  \item Some dependency advisories remain: \code{react-router} on the client needs a major version upgrade; \code{nodemon} and \code{minimatch} affect development tooling only.
   \item The lookup cache is held in server memory and is lost when the service restarts.
   \item A task has one lead; several assignees per task would need a change of the data model.
   \item Cards cannot be ordered inside a column; only the column is stored.
@@ -508,6 +514,6 @@ Natural next steps are real-time updates, notifications, ordering inside columns
 
 % ------------------------------------------------------------ 12
 \section{Conclusion}
-TaskBoard meets the goals set at the start: teams can create projects, organise tasks on a Kanban board with drag and drop, discuss and track them, and see progress on a dashboard. The server enforces roles and validates all input, the API is covered by 158 requests and 226 assertions that all pass, the interface works from a phone upwards and from the keyboard, and the whole system builds and deploys from the repository with one command each. The remaining limitations are listed above and none of them blocks the intended use.
+TaskBoard meets the goals set at the start: teams can create projects, organise tasks on a Kanban board with drag and drop, discuss and track them, and see progress on a dashboard. The server enforces roles and validates all input, the API is covered by 159 requests and 229 assertions that all pass, the interface works from a phone upwards and from the keyboard, and the whole system builds and deploys from the repository with one command each. The remaining limitations are listed above and none of them blocks the intended use.
 
 \end{document}
