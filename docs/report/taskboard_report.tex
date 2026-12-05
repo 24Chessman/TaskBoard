@@ -102,7 +102,7 @@ Jaydip Chaudhari & 202512090 & Comments, Activity feed, Dashboard\\
 \end{tabular}
 
 \vfill
-{\large November 2026\par}
+{\large December 2026\par}
 \end{titlepage}
 
 \tableofcontents
@@ -214,6 +214,7 @@ Runtime & Node.js & 18 or newer (22.19 used for testing)\\
 Server & Express & 4.22.3\\
 Server & Mongoose & 8.24.5\\
 Server & jsonwebtoken, bcryptjs & 9.0.3, 3.0.3\\
+Server & express-rate-limit & 8.7.5\\
 Client & React, React Router & 18.3.1, 6.30.6\\
 Client & Vite, Tailwind CSS & 8.3.5, 3.4.19\\
 Client & axios, Recharts, lucide-react & 1.21.0, 3.10.1, 1.66.0\\
@@ -231,7 +232,7 @@ Each request passes through the same chain in \code{app.js}: security headers, C
 
 \subsection{Repository layout}
 \begin{itemize}
-  \item \code{server/src}: \code{controllers} (8 files), \code{middleware} (9), \code{models} (5), \code{routes} (8), \code{config}, \code{scripts}, \code{utils}.
+  \item \code{server/src}: \code{controllers} (8 files), \code{middleware} (10), \code{models} (5), \code{routes} (8), \code{config}, \code{scripts}, \code{utils}.
   \item \code{client/src}: \code{api}, \code{components} (grouped by feature), \code{context}, \code{hooks} (8), \code{pages} (14), \code{routes} (4 guards), \code{utils}.
   \item \code{docs}: product requirements, technical requirements, application flow, API contract, design system, eight Postman collections.
   \item \code{.github/workflows}: the continuous-integration workflow.
@@ -450,7 +451,7 @@ A GitHub Actions workflow runs on every pull request and every push to the main 
 Twelve scripted steps were run in a real Chromium browser against the local application, at desktop and 360~px width: landing page, registration and login, project and task creation, board filters and drag and drop with mouse and keyboard, task drawer and comments, GitHub issue link, dashboard figures cross-checked against the API, member rights, profile changes, administration, deletion cascades, deep links with back and forward navigation, and an offline simulation. All steps passed. During the run, a few defects in the test scripts were corrected; the application itself needed only a wording change in two server messages.
 
 \subsection{Build size}
-The production build produces a main script of 400.98~kB (127.32~kB compressed) and a separate 336.52~kB dashboard chunk (98.81~kB compressed) that loads only when the dashboard is opened.
+The production build produces a main script of 402.16~kB (127.76~kB compressed) and a separate 336.52~kB dashboard chunk (98.81~kB compressed) that loads only when the dashboard is opened.
 
 % ------------------------------------------------------------ 9
 \section{Deployment}
